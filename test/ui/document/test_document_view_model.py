@@ -27,6 +27,7 @@ from ui.document.state.audio_channel_state import (
     to_audio_state,
 )
 from ui.document.state.audio_loaded import AudioLoaded
+from ui.document.state.cursor_state import CursorState
 from ui.document.state.document_window_state import DocumentWindowState
 from ui.document.state.edit_command_state import EditCommandState
 from ui.document.state.load_progress_state import LoadProgressState
@@ -35,6 +36,7 @@ from ui.document.state.plot_layout_state import PlotLayoutState, PlotType
 from ui.document.state.select_state import SelectState
 from ui.document.state.status_message_state import StatusMessageState
 from ui.main.state.audio_open_options import AudioOpenOptionsState, ChannelMode
+from ui.spectral_slice.state.spectral_slice_action import SpectralSliceAction
 from ui.spectrogram.spectrogram_view_model import SpectrogramViewModel
 from ui.spectrogram.state.audio_prepped import AudioPrepped
 from ui.spectrogram.state.spectrogram_state import SpectrogramState
@@ -781,6 +783,37 @@ def test_on_sgram_state_change_forwards_progress_prepped_and_status_messages(
         "AudioPrepped",
         "StatusMessageState",
     ]
+
+
+def test_on_sgram_state_change_forwards_spectral_slice_action(
+    view_model: DocumentViewModel,
+):
+    received = []
+    view_model.subscribe(received.append)
+
+    view_model.on_sgram_state_change(SpectralSliceAction())
+
+    assert [type(s) for s in received] == [SpectralSliceAction]
+
+
+def test_on_wave_state_changed_forwards_spectral_slice_action(
+    view_model: DocumentViewModel,
+):
+    received = []
+    view_model.subscribe(received.append)
+
+    view_model.on_wave_state_changed(SpectralSliceAction())
+
+    assert [type(s) for s in received] == [SpectralSliceAction]
+
+
+def test_set_cursor_time_emits_cursor_state(view_model: DocumentViewModel):
+    received = []
+    view_model.subscribe(received.append)
+
+    view_model.set_cursor_time(1.25)
+
+    assert received == [CursorState(1.25)]
 
 
 # --------------------------- stereo channel deletion ---------------------------

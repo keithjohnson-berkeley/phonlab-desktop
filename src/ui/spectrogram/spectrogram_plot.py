@@ -79,6 +79,14 @@ class SpectrogramPlot(DocumentPlot):
 
         self.getViewBox().menu.addAction(open_settings_action)
 
+        self.spectral_slice_action = ContextMenuHintAction(
+            self.tr("Spectral slice window"), parent=self
+        )
+        self.spectral_slice_action.triggered.connect(
+            self.view_model.open_spectral_slice
+        )
+        self.getViewBox().menu.addAction(self.spectral_slice_action)
+
         self.track_formants_action = ContextMenuHintAction(
             self.tr("Track formants..."), parent=self
         )

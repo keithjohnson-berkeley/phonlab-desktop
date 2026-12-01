@@ -843,6 +843,34 @@ def test_on_mouse_moved_shows_frequency_status_over_spectrogram(
     assert "frequency" in all_plots_view.message_label.text()
 
 
+def test_on_mouse_moved_reports_cursor_time_to_view_model(
+    loaded_view: DocumentView, monkeypatch: pytest.MonkeyPatch
+):
+    times = []
+    monkeypatch.setattr(
+        loaded_view.view_model, "set_cursor_time", lambda x: times.append(x)
+    )
+    plot = loaded_view.document_plots[0]
+    pos = plot.getViewBox().mapViewToScene(QPointF(3.0, 0))
+
+    loaded_view.on_mouse_moved(pos)
+
+    assert times == [pytest.approx(3.0)]
+
+
+def test_on_mouse_moved_outside_plots_does_not_report_cursor_time(
+    loaded_view: DocumentView, monkeypatch: pytest.MonkeyPatch
+):
+    times = []
+    monkeypatch.setattr(
+        loaded_view.view_model, "set_cursor_time", lambda x: times.append(x)
+    )
+
+    loaded_view.on_mouse_moved(QPointF(-1000, -1000))
+
+    assert times == []
+
+
 def test_on_mouse_moved_outside_plots_keeps_message(loaded_view: DocumentView):
     loaded_view.message_label.setText("unchanged")
 

@@ -1,5 +1,6 @@
 from pytestqt.qtbot import QtBot
 
+from ui.spectral_slice.state.spectral_slice_action import SpectralSliceAction
 from ui.waveform.audio_wave_view_model import AudioWaveViewModel
 from ui.waveform.state.audio_wave_range_state import AudioWaveScaleState
 from ui.waveform.state.audio_wave_state import AudioWaveState
@@ -102,3 +103,12 @@ def test_delete_channel_emits_delete_state(qtbot: QtBot):
         view_model.delete_channel()
 
     assert isinstance(blocker.args[0], DeleteChannelState)
+
+
+def test_open_spectral_slice_emits_action(qtbot: QtBot):
+    view_model = AudioWaveViewModel()
+
+    with qtbot.waitSignal(view_model.state_changed, timeout=1000) as blocker:
+        view_model.open_spectral_slice()
+
+    assert isinstance(blocker.args[0], SpectralSliceAction)

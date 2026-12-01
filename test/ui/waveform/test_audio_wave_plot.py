@@ -359,3 +359,22 @@ def test_delete_button_click_asks_for_confirmation(
 
     plot.delete_button.click()
     qtbot.waitUntil(lambda: asked == [True])
+
+
+def test_spectral_slice_action_asks_the_view_model_to_open_the_window(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+):
+    view_model = AudioWaveViewModel()
+    calls = []
+    monkeypatch.setattr(view_model, "open_spectral_slice", lambda: calls.append(True))
+    plot = AudioWavePlot(view_model)
+
+    plot.spectral_slice_action.trigger()
+
+    assert calls == [True]
+
+
+def test_spectral_slice_action_is_in_the_context_menu(qtbot: QtBot):
+    plot = AudioWavePlot(AudioWaveViewModel())
+
+    assert plot.spectral_slice_action in plot.getViewBox().menu.actions()

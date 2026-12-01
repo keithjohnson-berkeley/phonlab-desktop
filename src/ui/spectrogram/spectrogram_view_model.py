@@ -29,6 +29,7 @@ from ui.document.state.audio_channel_state import (
 )
 from ui.document.state.load_progress_state import LoadProgressState
 from ui.document.state.status_message_state import StatusMessageState
+from ui.spectral_slice.state.spectral_slice_action import SpectralSliceAction
 from ui.spectrogram.state.audio_prepped import AudioPrepped
 from ui.spectrogram.state.formant_settings import (
     FormantSettingsState,
@@ -385,6 +386,10 @@ class SpectrogramViewModel(ViewModel):
             return 0.0, 0.0
         fs = self.prepped_audio_state.fs
         return self.window_state.start / fs, self.window_state.end / fs
+
+    @pyqtSlot()
+    def open_spectral_slice(self):
+        self.state_changed.emit(SpectralSliceAction())
 
     def adjust_gray_scale(self, adjustment: float):
         gray_cutoff = self.sgram_state.gray_cutoff + adjustment

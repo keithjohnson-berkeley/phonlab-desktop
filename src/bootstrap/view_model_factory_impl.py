@@ -62,6 +62,7 @@ from ui.document.document_view_model import DocumentViewModel
 from ui.main.main_view_model import MainViewModel
 from ui.metadata_import.metadata_import_view_model import MetadataImportViewModel
 from ui.project_layout.project_layout_view_model import ProjectLayoutViewModel
+from ui.spectral_slice.spectral_slice_view_model import SpectralSliceViewModel
 from ui.spectrogram.spectrogram_view_model import SpectrogramViewModel
 from ui.waveform.audio_wave_view_model import AudioWaveViewModel
 from ui.word_import.word_import_view_model import WordImportViewModel
@@ -102,6 +103,8 @@ class ViewModelFactoryImpl(ViewModelFactory):
             view_model = self.create_word_import_view_model(*args, **kwargs)
         elif view_model_type is DatabaseViewModel:
             view_model = self.create_database_view_model(*args, **kwargs)
+        elif view_model_type is SpectralSliceViewModel:
+            view_model = self.create_spectral_slice_view_model(*args, **kwargs)
 
         if view_model is None:
             raise TypeError(f"No provider method for {view_model_type!s} found")
@@ -261,3 +264,6 @@ class ViewModelFactoryImpl(ViewModelFactory):
         return DatabaseViewModel(
             use_case_factory.provide(ListTables), use_case_factory.provide(ReadTable)
         )
+
+    def create_spectral_slice_view_model(self) -> SpectralSliceViewModel:
+        return SpectralSliceViewModel()

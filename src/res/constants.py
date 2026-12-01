@@ -99,6 +99,11 @@ MEL_AXIS_TICKS_HZ = (
 # The cepstral spectrogram is analyzed this many seconds at a time to bound memory
 CEPSTRAL_SEGMENT_SEC = 5
 
+# -- Spectral Slice --
+GOLDEN_RATIO = 1.618
+SPECTRAL_SLICE_MAX_RANGE_DB = 100  # most dB shown below the loudest spectrum
+SPECTRAL_SLICE_WINDOW_WIDTH = 480
+
 # -- Formant Tracking --
 # Preemphasis each formant method works best with, by FormantMethod value
 FORMANT_PREEMPHASIS = {

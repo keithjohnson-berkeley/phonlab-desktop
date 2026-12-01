@@ -22,6 +22,7 @@ from ui.base.state import State
 from ui.document.state.audio_channel_state import AudioChannelState
 from ui.document.state.load_progress_state import LoadProgressState
 from ui.document.state.status_message_state import StatusMessageState
+from ui.spectral_slice.state.spectral_slice_action import SpectralSliceAction
 from ui.spectrogram.spectrogram_view_model import SpectrogramViewModel
 from ui.spectrogram.state.audio_prepped import AudioPrepped
 from ui.spectrogram.state.formant_settings import (
@@ -1220,3 +1221,12 @@ def test_track_formants_error_stops_progress(
     job.on_error(RuntimeError("boom"))
 
     assert received == [LoadProgressState(False)]
+
+
+def test_open_spectral_slice_emits_action(qtbot: QtBot):
+    view_model = make_spectrogram_view_model()
+
+    with qtbot.waitSignal(view_model.state_changed, timeout=1000) as blocker:
+        view_model.open_spectral_slice()
+
+    assert isinstance(blocker.args[0], SpectralSliceAction)

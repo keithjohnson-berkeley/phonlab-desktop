@@ -71,6 +71,8 @@ from ui.main.state.audio_open_options import AudioOpenOptionsState
 from ui.main.state.openable_file import OpenableFile
 from ui.metadata_import.metadata_import_dialog import MetadataImportDialog
 from ui.project_layout.project_layout_dialog import ProjectLayoutDialog
+from ui.spectral_slice.spectral_slice_window import SpectralSliceWindow
+from ui.spectral_slice.state.spectral_slice_action import SpectralSliceAction
 from ui.word_import.word_import_dialog import WordImportDialog
 
 
@@ -1203,6 +1205,109 @@ def test_a_new_document_starts_with_the_display_plan(
         PlotType.WAVEFORM,
         PlotType.ANNOTATION,
     }
+
+
+# --------------------------- spectral slice window ---------------------------
+
+
+def test_spectral_slice_window_is_not_created_until_asked(main_window: MainWindow):
+    assert main_window.spectral_slice_window is None
+
+
+def test_spectral_slice_action_opens_window_docked_on_the_right(
+    main_window: MainWindow,
+):
+    doc = add_document(main_window)
+
+    main_window.on_doc_state_change(SpectralSliceAction())
+
+    window = main_window.spectral_slice_window
+    assert isinstance(window, SpectralSliceWindow)
+    assert not window.isHidden()
+    assert main_window.dockWidgetArea(window) == Qt.DockWidgetArea.RightDockWidgetArea
+    assert window.view_model._document is doc.view_model
+
+
+def test_spectral_slice_action_from_a_document_menu_opens_the_window(
+    main_window: MainWindow,
+):
+    doc = add_document(main_window)
+    doc.view_model.subscribe(main_window.on_doc_state_change)
+
+    doc.view_model.spectrogram_view_model.open_spectral_slice()
+
+    assert main_window.spectral_slice_window is not None
+
+
+def test_spectral_slice_action_without_a_document_does_nothing(
+    main_window: MainWindow,
+):
+    main_window.on_doc_state_change(SpectralSliceAction())
+
+    assert main_window.spectral_slice_window is None
+
+
+def test_only_one_spectral_slice_window_is_ever_open(main_window: MainWindow):
+    add_document(main_window)
+
+    main_window.open_spectral_slice()
+    first = main_window.spectral_slice_window
+    main_window.open_spectral_slice()
+
+    assert main_window.spectral_slice_window is first
+    assert len(main_window.findChildren(SpectralSliceWindow)) == 1
+
+
+def test_reopening_after_close_shows_the_same_window_again(main_window: MainWindow):
+    doc = add_document(main_window)
+    main_window.open_spectral_slice()
+    window = main_window.spectral_slice_window
+    window.close()
+    assert window.isHidden()
+
+    main_window.open_spectral_slice()
+
+    assert main_window.spectral_slice_window is window
+    assert not window.isHidden()
+    assert window.view_model._document is doc.view_model
+
+
+def test_spectral_slice_window_follows_the_current_tab(main_window: MainWindow):
+    first = add_document(main_window, "a.wav")
+    main_window.open_spectral_slice()
+    window = main_window.spectral_slice_window
+    second = add_document(main_window, "b.wav")
+
+    assert window.view_model._document is second.view_model
+
+    main_window.tab_widget.setCurrentIndex(0)
+
+    assert window.view_model._document is first.view_model
+
+
+def test_closing_the_last_tab_detaches_the_spectral_slice_window(
+    main_window: MainWindow,
+):
+    add_document(main_window)
+    main_window.open_spectral_slice()
+    window = main_window.spectral_slice_window
+
+    main_window.close_current_tab()
+
+    assert window.view_model._document is None
+
+
+def test_closed_spectral_slice_window_does_not_follow_tab_changes(
+    main_window: MainWindow,
+):
+    add_document(main_window, "a.wav")
+    main_window.open_spectral_slice()
+    window = main_window.spectral_slice_window
+    window.close()
+
+    add_document(main_window, "b.wav")
+
+    assert window.view_model._document is None
 
 
 # --------------------------- delegation to current document ---------------------------

@@ -1,6 +1,7 @@
 from PyQt6.QtCore import pyqtSlot
 
 from ui.base.view_model import ViewModel
+from ui.spectral_slice.state.spectral_slice_action import SpectralSliceAction
 from ui.waveform.state.audio_wave_action import (
     AudioFilterAction,
     AudioInfoAction,
@@ -57,6 +58,10 @@ class AudioWaveViewModel(ViewModel):
     @pyqtSlot()
     def open_audio_info(self):
         self.state_changed.emit(AudioInfoAction())
+
+    @pyqtSlot()
+    def open_spectral_slice(self):
+        self.state_changed.emit(SpectralSliceAction())
 
     @pyqtSlot()
     def revert_to_original(self):

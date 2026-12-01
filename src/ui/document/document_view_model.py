@@ -39,6 +39,7 @@ from ui.document.state.audio_channel_state import (
 )
 from ui.document.state.audio_loaded import AudioLoaded
 from ui.document.state.channel_state import ChannelState
+from ui.document.state.cursor_state import CursorState
 from ui.document.state.document_window_state import DocumentWindowState
 from ui.document.state.edit_command_state import EditCommandState
 from ui.document.state.load_progress_state import LoadProgressState
@@ -48,6 +49,7 @@ from ui.document.state.plot_layout_state import PlotLayoutState, PlotType
 from ui.document.state.select_state import SelectState
 from ui.document.state.status_message_state import StatusMessageState
 from ui.main.state.audio_open_options import AudioOpenOptionsState, ChannelMode
+from ui.spectral_slice.state.spectral_slice_action import SpectralSliceAction
 from ui.spectrogram.spectrogram_view_model import SpectrogramViewModel
 from ui.spectrogram.state.audio_prepped import AudioPrepped
 from ui.waveform.audio_wave_view_model import AudioWaveViewModel
@@ -131,7 +133,10 @@ class DocumentViewModel(ViewModel):
 
     @pyqtSlot(object)
     def on_sgram_state_change(self, model: State):
-        if isinstance(model, (LoadProgressState, AudioPrepped, StatusMessageState)):
+        if isinstance(
+            model,
+            (LoadProgressState, AudioPrepped, StatusMessageState, SpectralSliceAction),
+        ):
             self.state_changed.emit(model)
         if (
             isinstance(model, AudioPrepped)
@@ -155,7 +160,13 @@ class DocumentViewModel(ViewModel):
     def on_wave_state_changed(self, model: State):
         if isinstance(
             model,
-            (AudioScaleAction, AudioResampleAction, AudioFilterAction, AudioInfoAction),
+            (
+                AudioScaleAction,
+                AudioResampleAction,
+                AudioFilterAction,
+                AudioInfoAction,
+                SpectralSliceAction,
+            ),
         ):
             self.state_changed.emit(model)
         elif isinstance(model, AudioReverseAction):
@@ -903,6 +914,10 @@ class DocumentViewModel(ViewModel):
         self.redo_stack.clear()
 
         self.state_changed.emit(self.plot_layout_state)
+
+    def set_cursor_time(self, x_pos: float):
+        """The mouse is at time `x_pos` over the plots"""
+        self.state_changed.emit(CursorState(x_pos))
 
     def set_mark(self, x_pos: float):
         self.mark_state = MarkState(position=x_pos, is_set=True)

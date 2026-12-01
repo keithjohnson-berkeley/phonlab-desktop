@@ -522,6 +522,8 @@ class DocumentView(QWidget):
         mouse_point = plot.getViewBox().mapSceneToView(pos)
         x = mouse_point.x()
 
+        self.view_model.set_cursor_time(x)
+
         if self.mouse_pressed:
             if not self.is_dragging:
                 self.view_model.start_selection(x)
