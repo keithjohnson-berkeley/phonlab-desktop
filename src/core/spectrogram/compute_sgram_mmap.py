@@ -23,12 +23,13 @@ class ComputeSpectrogramMmap(UseCase[SpectrogramMmap]):
         chunk_duration: int = 300,
         nw: float = SPECTROGRAM_MULTITAPER_NW,
         lift: float = SPECTROGRAM_CEPSTRAL_LIFT_SEC,
+        lpc_order: int = -1,
     ):
         sxx_mmap = t_mmap = None
         mmap_file = ts_file = ""
         try:
             n_freqs, frames_per_sec = self.estimate_resolution(
-                x, fs, window_size, step_size, order, sgram_type, nw, lift
+                x, fs, window_size, step_size, order, sgram_type, nw, lift, lpc_order
             )
 
             # Estimate total frames needed (with buffer)
@@ -60,7 +61,15 @@ class ComputeSpectrogramMmap(UseCase[SpectrogramMmap]):
 
                 chunk = x[start:end]
                 ts, _, sxx = compute_typed_sgram(
-                    chunk, fs, sgram_type, window_size, step_size, order, nw, lift
+                    chunk,
+                    fs,
+                    sgram_type,
+                    window_size,
+                    step_size,
+                    order,
+                    nw,
+                    lift,
+                    lpc_order,
                 )
                 ts = ts + (start / fs)
 
@@ -102,13 +111,22 @@ class ComputeSpectrogramMmap(UseCase[SpectrogramMmap]):
         sgram_type: SpectrogramType = SpectrogramType.FFT,
         nw: float = SPECTROGRAM_MULTITAPER_NW,
         lift: float = SPECTROGRAM_CEPSTRAL_LIFT_SEC,
+        lpc_order: int = -1,
     ) -> tuple[int, float]:
         test_samples = min(len(x), fs)
 
         test_ts: np.ndarray
         test_sxx: np.ndarray
         test_ts, _, test_sxx = compute_typed_sgram(
-            x[:test_samples], fs, sgram_type, window_size, step_size, order, nw, lift
+            x[:test_samples],
+            fs,
+            sgram_type,
+            window_size,
+            step_size,
+            order,
+            nw,
+            lift,
+            lpc_order,
         )
 
         n_freqs = test_sxx.shape[0]

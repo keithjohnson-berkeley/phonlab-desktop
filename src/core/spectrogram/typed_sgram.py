@@ -20,6 +20,7 @@ def compute_typed_sgram(
     order: int,
     nw: float = SPECTROGRAM_MULTITAPER_NW,
     lift: float = SPECTROGRAM_CEPSTRAL_LIFT_SEC,
+    lpc_order: int = -1,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """A spectrogram of `x`, as (times, frequency of each row, sxx), in decibels
     (the mel type is on a log scale of its own). The frequencies are in Hz, except
@@ -32,7 +33,9 @@ def compute_typed_sgram(
     does not apply to it.
 
     `nw` is the multitaper type's time-bandwidth product, and `lift` (seconds)
-    is how much the cepstral type smooths; the other types ignore them."""
+    is how much the cepstral type smooths; the other types ignore them. `lpc_order`
+    is the LPC type's number of coefficients (-1 lets phonlab choose it for each
+    recording); the other types ignore it."""
     if sgram_type == SpectrogramType.FFT:
         return phon.compute_sgram(x, fs, window_size, step_size, order)
     if sgram_type == SpectrogramType.MULTITAPER:
@@ -41,9 +44,9 @@ def compute_typed_sgram(
         )
         return t, f, sxx
     if sgram_type == SpectrogramType.LPC:
-        # `order` is the LPC order for this type (left to be chosen automatically)
+        # Here `order` sets only the FFT size; phonlab's own `order` is the LPC order
         t, f, sxx, _, _ = _typed_sgram(
-            x, fs, sgram_type, window_size, step_size, nfft_order=order
+            x, fs, sgram_type, window_size, step_size, nfft_order=order, order=lpc_order
         )
         return t, f, _restore_level(sxx, x)
     if sgram_type == SpectrogramType.MEL:

@@ -4,6 +4,7 @@ from enum import StrEnum
 import numpy as np
 
 from res.constants import (
+    FORMANT_AUTO_ORDER,
     MEL_MIN_TOP_FREQUENCY,
     SPECTROGRAM_CEPSTRAL_LIFT_SEC,
     SPECTROGRAM_MULTITAPER_NW,
@@ -32,6 +33,9 @@ class SpectrogramSettingsState(State):
     type: SpectrogramTypeState = SpectrogramTypeState.FFT
     multitaper_nw: float = SPECTROGRAM_MULTITAPER_NW
     cepstral_lift: float = SPECTROGRAM_CEPSTRAL_LIFT_SEC  # seconds
+    # The LPC type's order (the number of LPC coefficients), or automatic. Not the
+    # FFT `order` above
+    lpc_order: int = FORMANT_AUTO_ORDER
 
     def __post_init__(self):
         if self.type == SpectrogramTypeState.MEL:
@@ -52,4 +56,5 @@ class SpectrogramSettingsState(State):
             type=type,
             multitaper_nw=self.multitaper_nw,
             cepstral_lift=self.cepstral_lift,
+            lpc_order=self.lpc_order,
         )

@@ -807,13 +807,14 @@ def test_on_wave_state_changed_forwards_spectral_slice_action(
     assert [type(s) for s in received] == [SpectralSliceAction]
 
 
-def test_set_cursor_time_emits_cursor_state(view_model: DocumentViewModel):
+def test_set_cursor_emits_cursor_state(view_model: DocumentViewModel):
     received = []
     view_model.subscribe(received.append)
 
-    view_model.set_cursor_time(1.25)
+    view_model.set_cursor(1.25)
+    view_model.set_cursor(1.5, 2000.0)
 
-    assert received == [CursorState(1.25)]
+    assert received == [CursorState(1.25), CursorState(1.5, 2000.0)]
 
 
 # --------------------------- stereo channel deletion ---------------------------

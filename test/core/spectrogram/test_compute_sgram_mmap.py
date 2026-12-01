@@ -293,6 +293,7 @@ def test_chunks_and_resolution_probe_use_the_requested_type(
         order: int,
         nw: float,
         lift: float,
+        lpc_order: int,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         calls.append(sgram_type)
         return np.arange(3.0), np.arange(4.0), np.zeros((4, 3), dtype=np.float32)
@@ -325,6 +326,7 @@ def test_chunks_and_resolution_probe_pass_nw_and_lift_on(
         order: int,
         nw: float,
         lift: float,
+        lpc_order: int,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         params.append((nw, lift))
         return np.arange(3.0), np.arange(4.0), np.zeros((4, 3), dtype=np.float32)
@@ -342,3 +344,37 @@ def test_chunks_and_resolution_probe_pass_nw_and_lift_on(
 
     assert len(params) > 1
     assert set(params) == {(4.5, 0.005)}
+
+
+def test_chunks_and_resolution_probe_pass_the_lpc_order_on(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    orders = []
+
+    def fake_compute_typed_sgram(
+        x: np.ndarray,
+        fs: int,
+        sgram_type: SpectrogramType,
+        window_size: float,
+        step_size: float,
+        order: int,
+        nw: float,
+        lift: float,
+        lpc_order: int,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        orders.append(lpc_order)
+        return np.arange(3.0), np.arange(4.0), np.zeros((4, 3), dtype=np.float32)
+
+    monkeypatch.setattr(
+        compute_sgram_mmap_module, "compute_typed_sgram", fake_compute_typed_sgram
+    )
+
+    list(
+        ComputeSpectrogramMmap()(
+            np.zeros(12), 100, 0.03, 0.004, 9, SpectrogramType.LPC,
+            chunk_duration=1, lpc_order=14,
+        )
+    )  # fmt: skip
+
+    assert len(orders) > 1
+    assert set(orders) == {14}

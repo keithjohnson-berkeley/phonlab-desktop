@@ -497,3 +497,16 @@ def test_spectral_slice_action_is_in_the_context_menu(qtbot: QtBot):
     plot = SpectrogramPlot(make_spectrogram_view_model())
 
     assert plot.spectral_slice_action in plot.getViewBox().menu.actions()
+
+
+def test_to_hz_is_the_axis_value_for_a_hertz_spectrogram(qtbot: QtBot):
+    plot = SpectrogramPlot(make_spectrogram_view_model())
+
+    assert plot.to_hz(1234.0) == 1234.0
+
+
+def test_to_hz_converts_the_mels_of_a_mel_spectrogram(qtbot: QtBot):
+    plot = SpectrogramPlot(make_spectrogram_view_model())
+    plot.is_mel = True
+
+    assert plot.to_hz(phon.Hz_to_mel(1000.0)) == pytest.approx(1000.0)

@@ -915,9 +915,10 @@ class DocumentViewModel(ViewModel):
 
         self.state_changed.emit(self.plot_layout_state)
 
-    def set_cursor_time(self, x_pos: float):
-        """The mouse is at time `x_pos` over the plots"""
-        self.state_changed.emit(CursorState(x_pos))
+    def set_cursor(self, x_pos: float, frequency: float | None = None):
+        """The mouse is at time `x_pos` over the plots, and at `frequency` Hz
+        when it is over the spectrogram"""
+        self.state_changed.emit(CursorState(x_pos, frequency))
 
     def set_mark(self, x_pos: float):
         self.mark_state = MarkState(position=x_pos, is_set=True)

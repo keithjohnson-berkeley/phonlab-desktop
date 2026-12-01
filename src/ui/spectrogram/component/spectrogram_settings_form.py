@@ -8,7 +8,14 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from res.constants import MEL_MIN_TOP_FREQUENCY, PHONLAB_DOCS_URL, SPECTROGRAM_DOCS
+from res.constants import (
+    FORMANT_AUTO_ORDER,
+    FORMANT_MAX_ORDER,
+    FORMANT_MIN_ORDER,
+    MEL_MIN_TOP_FREQUENCY,
+    PHONLAB_DOCS_URL,
+    SPECTROGRAM_DOCS,
+)
 from ui.common.sample_rate_dropdown import (
     SampleRateDropdown,
     find_nearest_value_index,
@@ -77,6 +84,17 @@ class SpectrogramSettingsForm(QWidget):
         self.lift_spin.setSuffix(self.tr(" ms"))
         layout.addRow(self.tr("Lift:"), self.lift_spin)
 
+        # The lowest value stands for "let phonlab choose"
+        self.lpc_order_spin = QSpinBox()
+        self.lpc_order_spin.setRange(FORMANT_MIN_ORDER - 1, FORMANT_MAX_ORDER)
+        self.lpc_order_spin.setSpecialValueText(self.tr("Automatic"))
+        # room for "Automatic" and a little to spare
+        self.lpc_order_spin.setMinimumWidth(
+            self.lpc_order_spin.sizeHint().width()
+            + self.lpc_order_spin.fontMetrics().horizontalAdvance("  ")
+        )
+        layout.addRow(self.tr("LPC order:"), self.lpc_order_spin)
+
         self.slow_warning = QLabel(
             self.tr("Linear predictive coding is slower than the other types.")
         )
@@ -112,6 +130,11 @@ class SpectrogramSettingsForm(QWidget):
         self.step_spin.setValue(round(settings.step_size * 1000))
         self.nw_spin.setValue(settings.multitaper_nw)
         self.lift_spin.setValue(settings.cepstral_lift * 1000)
+        self.lpc_order_spin.setValue(
+            settings.lpc_order
+            if settings.lpc_order >= FORMANT_MIN_ORDER
+            else FORMANT_MIN_ORDER - 1
+        )
 
         self.limit_to_type()
 
@@ -131,7 +154,13 @@ class SpectrogramSettingsForm(QWidget):
             type=type,
             multitaper_nw=self.nw_spin.value(),
             cepstral_lift=round(self.lift_spin.value() / 1000, 6),
+            lpc_order=self.chosen_lpc_order(),
         )
+
+    def chosen_lpc_order(self) -> int:
+        """The LPC order, or -1 for automatic"""
+        value = self.lpc_order_spin.value()
+        return value if value >= FORMANT_MIN_ORDER else FORMANT_AUTO_ORDER
 
     def on_type_changed(self):
         """Each type has its own usual window and step (the slower types take a
@@ -156,6 +185,7 @@ class SpectrogramSettingsForm(QWidget):
             self.nw_spin: type == SpectrogramTypeState.MULTITAPER,
             self.bandwidth_label: type == SpectrogramTypeState.MULTITAPER,
             self.lift_spin: type == SpectrogramTypeState.CEPSTRAL,
+            self.lpc_order_spin: type == SpectrogramTypeState.LPC,
             self.slow_warning: type == SpectrogramTypeState.LPC,
         }
         for widget, visible in shown.items():

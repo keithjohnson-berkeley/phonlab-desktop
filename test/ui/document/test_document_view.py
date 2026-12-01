@@ -1,6 +1,7 @@
 from itertools import pairwise
 
 import numpy as np
+import phonlab as phon
 import pytest
 from PyQt6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRectF, Qt, QUrl
 from PyQt6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent, QWheelEvent
@@ -848,14 +849,63 @@ def test_on_mouse_moved_reports_cursor_time_to_view_model(
 ):
     times = []
     monkeypatch.setattr(
-        loaded_view.view_model, "set_cursor_time", lambda x: times.append(x)
+        loaded_view.view_model, "set_cursor", lambda x, f: times.append((x, f))
     )
     plot = loaded_view.document_plots[0]
     pos = plot.getViewBox().mapViewToScene(QPointF(3.0, 0))
 
     loaded_view.on_mouse_moved(pos)
 
-    assert times == [pytest.approx(3.0)]
+    # no frequency over the waveform
+    assert times == [(pytest.approx(3.0), None)]
+
+
+def test_on_mouse_moved_over_spectrogram_reports_cursor_frequency(
+    all_plots_view: DocumentView, monkeypatch: pytest.MonkeyPatch
+):
+    cursors = []
+    monkeypatch.setattr(
+        all_plots_view.view_model, "set_cursor", lambda x, f: cursors.append((x, f))
+    )
+    plot = plot_of(all_plots_view, SpectrogramPlot)
+    pos = scene_center(plot)
+    point = plot.getViewBox().mapSceneToView(pos)
+
+    all_plots_view.on_mouse_moved(pos)
+
+    assert cursors == [(pytest.approx(point.x()), pytest.approx(point.y()))]
+
+
+def test_on_mouse_moved_over_a_mel_spectrogram_reports_hertz(
+    all_plots_view: DocumentView, monkeypatch: pytest.MonkeyPatch
+):
+    cursors = []
+    monkeypatch.setattr(
+        all_plots_view.view_model, "set_cursor", lambda x, f: cursors.append((x, f))
+    )
+    plot = plot_of(all_plots_view, SpectrogramPlot)
+    plot.is_mel = True
+    pos = scene_center(plot)
+    mels = plot.getViewBox().mapSceneToView(pos).y()
+    hz = float(phon.mel_to_Hz(mels))
+
+    all_plots_view.on_mouse_moved(pos)
+
+    assert cursors[0][1] == pytest.approx(hz)
+    assert f"{hz:.0f} Hz" in all_plots_view.message_label.text()
+
+
+def test_on_mouse_moved_over_the_annotations_reports_no_frequency(
+    all_plots_view: DocumentView, monkeypatch: pytest.MonkeyPatch
+):
+    cursors = []
+    monkeypatch.setattr(
+        all_plots_view.view_model, "set_cursor", lambda x, f: cursors.append((x, f))
+    )
+
+    all_plots_view.on_mouse_moved(scene_center(plot_of(all_plots_view, AnnotationPlot)))
+
+    assert [frequency for _, frequency in cursors] == [None]
 
 
 def test_on_mouse_moved_outside_plots_does_not_report_cursor_time(
@@ -863,7 +913,7 @@ def test_on_mouse_moved_outside_plots_does_not_report_cursor_time(
 ):
     times = []
     monkeypatch.setattr(
-        loaded_view.view_model, "set_cursor_time", lambda x: times.append(x)
+        loaded_view.view_model, "set_cursor", lambda x, f: times.append((x, f))
     )
 
     loaded_view.on_mouse_moved(QPointF(-1000, -1000))

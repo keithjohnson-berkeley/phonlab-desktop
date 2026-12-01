@@ -18,8 +18,9 @@ class ComputeSpectrogram(UseCase[Spectrogram]):
         sgram_type: SpectrogramType = SpectrogramType.FFT,
         nw: float = SPECTROGRAM_MULTITAPER_NW,
         lift: float = SPECTROGRAM_CEPSTRAL_LIFT_SEC,
+        lpc_order: int = -1,
     ):
         t, f, sxx = compute_typed_sgram(
-            x, fs, sgram_type, window_size, step_size, order, nw, lift
+            x, fs, sgram_type, window_size, step_size, order, nw, lift, lpc_order
         )
         yield Spectrogram(t, f, sxx)

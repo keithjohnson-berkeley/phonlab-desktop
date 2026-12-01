@@ -140,7 +140,7 @@ class StubViewModelFactory(ViewModelFactory):
         elif view_model_type is DatabaseViewModel:
             view_model = make_database_view_model(*args, **kwargs)
         elif view_model_type is SpectralSliceViewModel:
-            view_model = SpectralSliceViewModel()
+            view_model = SpectralSliceViewModel(make_spectrogram_view_model())
         else:
             raise TypeError(f"No stub provided for {view_model_type!s}")
         return cast(T, view_model)

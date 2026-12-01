@@ -73,6 +73,7 @@ def test_invoke_passes_the_spectrogram_type_on(monkeypatch: pytest.MonkeyPatch):
         order: int,
         nw: float,
         lift: float,
+        lpc_order: int,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         types.append(sgram_type)
         return np.zeros(1), np.zeros(1), np.zeros((1, 1))
@@ -99,6 +100,7 @@ def test_invoke_passes_nw_and_lift_on(monkeypatch: pytest.MonkeyPatch):
         order: int,
         nw: float,
         lift: float,
+        lpc_order: int,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         params.append((nw, lift))
         return np.zeros(1), np.zeros(1), np.zeros((1, 1))
@@ -111,3 +113,30 @@ def test_invoke_passes_nw_and_lift_on(monkeypatch: pytest.MonkeyPatch):
     ComputeSpectrogram().run_sync(np.zeros(4), 1000)
 
     assert params == [(4.5, 0.005), (3.0, 0.003)]
+
+
+def test_invoke_passes_the_lpc_order_on(monkeypatch: pytest.MonkeyPatch):
+    orders = []
+
+    def fake_compute_typed_sgram(
+        x: np.ndarray,
+        fs: int,
+        sgram_type: SpectrogramType,
+        window_size: float,
+        step_size: float,
+        order: int,
+        nw: float,
+        lift: float,
+        lpc_order: int,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        orders.append(lpc_order)
+        return np.zeros(1), np.zeros(1), np.zeros((1, 1))
+
+    monkeypatch.setattr(
+        compute_sgram_module, "compute_typed_sgram", fake_compute_typed_sgram
+    )
+
+    ComputeSpectrogram().run_sync(np.zeros(4), 1000, lpc_order=14)
+    ComputeSpectrogram().run_sync(np.zeros(4), 1000)
+
+    assert orders == [14, -1]  # automatic unless asked

@@ -228,6 +228,7 @@ class SpectrogramViewModel(ViewModel):
             SpectrogramType(settings.type.value),
             settings.multitaper_nw,
             settings.cepstral_lift,
+            settings.lpc_order,
         )
 
         generation = self._buffer_generation
@@ -298,6 +299,7 @@ class SpectrogramViewModel(ViewModel):
             SpectrogramType(settings.type.value),
             nw=settings.multitaper_nw,
             lift=settings.cepstral_lift,
+            lpc_order=settings.lpc_order,
         )
         self.launch_task("sgram_mmap", task, on_success, self.on_error, only_once=True)
 
@@ -386,6 +388,15 @@ class SpectrogramViewModel(ViewModel):
             return 0.0, 0.0
         fs = self.prepped_audio_state.fs
         return self.window_state.start / fs, self.window_state.end / fs
+
+    def clear(self):
+        """Forget the audio and the spectrogram, and stop computing it"""
+        self.invalidate_spectrogram()
+        self.close_thread("prep_audio")
+        self.raw_audio_state = None
+        self.prepped_audio_state = None
+        self.window_state = SpectrogramWindowState()
+        self.sgram_state = SpectrogramState()
 
     @pyqtSlot()
     def open_spectral_slice(self):

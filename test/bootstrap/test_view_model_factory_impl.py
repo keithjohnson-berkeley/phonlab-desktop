@@ -111,3 +111,13 @@ def test_main_view_model_closes_projects_through_the_factory(
 
     assert view_model.dir_path is None
     assert factory.get_use_case_factory(str(tmp_path)) is not first
+
+
+def test_spectral_slice_view_model_has_a_spectrogram_of_its_own(qtbot: QtBot):
+    factory = ViewModelFactoryImpl()
+    document = factory.create(DocumentViewModel)
+
+    spectral_slice = factory.create(SpectralSliceViewModel)
+
+    assert spectral_slice._second_spectrogram is not document.spectrogram_view_model
+    assert isinstance(spectral_slice._second_spectrogram, SpectrogramViewModel)

@@ -111,6 +111,10 @@ class SpectrogramPlot(DocumentPlot):
         """Where frequencies (Hz) are on the vertical axis"""
         return phon.Hz_to_mel(hz) if self.is_mel else hz
 
+    def to_hz(self, y: float) -> float:
+        """The frequency (Hz) at `y` on the vertical axis"""
+        return float(phon.mel_to_Hz(y)) if self.is_mel else y
+
     def plot_formants(self, track: FormantTrackState):
         """Draw F1-F4 as red dots; frames without a measurement are skipped."""
         self.formant_track = track

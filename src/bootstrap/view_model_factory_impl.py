@@ -266,4 +266,4 @@ class ViewModelFactoryImpl(ViewModelFactory):
         )
 
     def create_spectral_slice_view_model(self) -> SpectralSliceViewModel:
-        return SpectralSliceViewModel()
+        return SpectralSliceViewModel(self.create_spectrogram_view_model())

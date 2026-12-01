@@ -1,6 +1,7 @@
 import pytest
 from pytestqt.qtbot import QtBot
 
+from res.constants import FORMANT_MAX_ORDER, FORMANT_MIN_ORDER
 from ui.spectrogram.component.spectrogram_settings_form import SpectrogramSettingsForm
 from ui.spectrogram.state.spectrogram_settings import (
     SpectrogramSettingsState,
@@ -105,3 +106,69 @@ def test_settings_for_mel_uses_the_rate_its_filters_need(qtbot: QtBot):
     )
 
     assert form.settings().fs == 16000
+
+
+def test_lpc_order_is_automatic_by_default(qtbot: QtBot):
+    form = make_form(qtbot, SpectrogramSettingsState())
+
+    assert form.lpc_order_spin.value() == FORMANT_MIN_ORDER - 1
+    assert form.lpc_order_spin.text() == "Automatic"
+    assert form.chosen_lpc_order() == -1
+    assert form.settings().lpc_order == -1
+
+
+def test_lpc_order_shows_the_settings_and_is_read_back(qtbot: QtBot):
+    form = make_form(qtbot, SpectrogramSettingsState(lpc_order=14))
+
+    assert form.lpc_order_spin.value() == 14
+
+    form.lpc_order_spin.setValue(18)
+
+    assert form.settings().lpc_order == 18
+
+
+def test_lpc_order_goes_back_to_automatic(qtbot: QtBot):
+    form = make_form(qtbot, SpectrogramSettingsState(lpc_order=14))
+
+    form.set_settings(SpectrogramSettingsState())
+
+    assert form.lpc_order_spin.text() == "Automatic"
+
+
+def test_lpc_order_range_is_the_one_the_formant_tracker_offers(qtbot: QtBot):
+    form = make_form(qtbot, SpectrogramSettingsState())
+
+    assert form.lpc_order_spin.minimum() == FORMANT_MIN_ORDER - 1
+    assert form.lpc_order_spin.maximum() == FORMANT_MAX_ORDER
+
+
+@pytest.mark.parametrize("type", list(SpectrogramTypeState))
+def test_lpc_order_is_offered_only_for_the_lpc_type(
+    qtbot: QtBot, type: SpectrogramTypeState
+):
+    form = make_form(qtbot, SpectrogramSettingsState().with_type(type))
+    form.show()
+
+    assert form.lpc_order_spin.isVisible() is (type == SpectrogramTypeState.LPC)
+
+
+def test_choosing_a_type_keeps_the_lpc_order(qtbot: QtBot):
+    form = make_form(qtbot, SpectrogramSettingsState(lpc_order=14))
+
+    form.type_dropdown.setCurrentIndex(
+        form.type_dropdown.findData(SpectrogramTypeState.LPC)
+    )
+
+    assert form.settings().lpc_order == 14
+    assert form.settings().type == SpectrogramTypeState.LPC
+
+
+def test_the_lpc_order_survives_a_round_trip_with_the_other_settings(qtbot: QtBot):
+    original = SpectrogramSettingsState(
+        type=SpectrogramTypeState.LPC, window_size=0.03, step_size=0.004, lpc_order=12
+    )
+    form = make_form(qtbot, SpectrogramSettingsState())
+
+    form.set_settings(original)
+
+    assert form.settings() == original

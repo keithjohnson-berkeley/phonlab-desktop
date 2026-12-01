@@ -1214,7 +1214,7 @@ def test_spectral_slice_window_is_not_created_until_asked(main_window: MainWindo
     assert main_window.spectral_slice_window is None
 
 
-def test_spectral_slice_action_opens_window_docked_on_the_right(
+def test_spectral_slice_action_opens_a_floating_window(
     main_window: MainWindow,
 ):
     doc = add_document(main_window)
@@ -1224,8 +1224,20 @@ def test_spectral_slice_action_opens_window_docked_on_the_right(
     window = main_window.spectral_slice_window
     assert isinstance(window, SpectralSliceWindow)
     assert not window.isHidden()
-    assert main_window.dockWidgetArea(window) == Qt.DockWidgetArea.RightDockWidgetArea
+    assert window.isWindow()  # not docked in the main window
+    assert window.parentWidget() is main_window
     assert window.view_model._document is doc.view_model
+
+
+def test_spectral_slice_window_opens_beside_the_main_window(main_window: MainWindow):
+    add_document(main_window)
+    main_window.move(10, 20)
+    main_window.resize(300, 300)
+
+    main_window.open_spectral_slice()
+
+    window = main_window.spectral_slice_window
+    assert window.frameGeometry().left() > main_window.frameGeometry().left()
 
 
 def test_spectral_slice_action_from_a_document_menu_opens_the_window(

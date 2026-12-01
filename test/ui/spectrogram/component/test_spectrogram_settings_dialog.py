@@ -146,6 +146,7 @@ def shown(dialog: SpectrogramSettingsDialog) -> set[str]:
         "nw": dialog.form.nw_spin,
         "bandwidth": dialog.form.bandwidth_label,
         "lift": dialog.form.lift_spin,
+        "lpc_order": dialog.form.lpc_order_spin,
         "slow_warning": dialog.form.slow_warning,
     }
     return {name for name, widget in widgets.items() if widget.isVisible()}
@@ -206,7 +207,7 @@ def test_a_dialog_opened_on_mel_starts_with_the_limits_in_place(qtbot: QtBot):
         (SpectrogramTypeState.FFT, {"top_frequency"}),
         (SpectrogramTypeState.MULTITAPER, {"top_frequency", "nw", "bandwidth"}),
         (SpectrogramTypeState.CEPSTRAL, {"top_frequency", "lift"}),
-        (SpectrogramTypeState.LPC, {"top_frequency", "slow_warning"}),
+        (SpectrogramTypeState.LPC, {"top_frequency", "lpc_order", "slow_warning"}),
         (SpectrogramTypeState.MEL, set()),
     ],
 )
@@ -291,3 +292,30 @@ def test_a_link_points_to_the_chosen_types_documentation(qtbot: QtBot):
     # LPC coefficients come from RLPC_formants
     assert f'href="{base}audphon.html#phonlab.compute_mel_sgram"' in pages["mel"]
     assert len(set(pages.values())) == len(SpectrogramTypeState)  # one each
+
+
+def test_the_dialog_returns_the_lpc_order(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+):
+    def fake_exec(self: SpectrogramSettingsDialog) -> QDialog.DialogCode:
+        choose(self, SpectrogramTypeState.LPC)
+        self.form.lpc_order_spin.setValue(16)
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(SpectrogramSettingsDialog, "exec", fake_exec)
+
+    result = SpectrogramSettingsDialog.open_spectrogram_settings(
+        SpectrogramSettingsState()
+    )
+
+    assert result.type == SpectrogramTypeState.LPC
+    assert result.lpc_order == 16
+
+
+def test_a_dialog_opened_on_lpc_shows_the_order(qtbot: QtBot):
+    dialog = SpectrogramSettingsDialog(
+        SpectrogramSettingsState(type=SpectrogramTypeState.LPC, lpc_order=12)
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog.form.lpc_order_spin.value() == 12

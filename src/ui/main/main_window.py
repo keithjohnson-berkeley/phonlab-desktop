@@ -23,7 +23,7 @@ from core.project.scan_project_files import (
 )
 from core.settings.app_settings import settings
 from phonlab_project.metadata import MetadataTarget
-from res.constants import PROJECT_MARKER_FILES, SPECTRAL_SLICE_WINDOW_WIDTH
+from res.constants import PROJECT_MARKER_FILES
 from ui.annotation.component.tier_display_dialog import TierDisplayDialog
 from ui.annotation.component.tier_font_dialog import TierFontDialog
 from ui.annotation.component.tier_search_dialog import TierSearchDialog
@@ -424,16 +424,9 @@ class MainWindow(QMainWindow):
 
         if self.spectral_slice_window is None:
             self.spectral_slice_window = SpectralSliceWindow(
-                self.view_model_factory.create(SpectralSliceViewModel)
+                self.view_model_factory.create(SpectralSliceViewModel), self
             )
-            self.addDockWidget(
-                Qt.DockWidgetArea.RightDockWidgetArea, self.spectral_slice_window
-            )
-            self.resizeDocks(
-                [self.spectral_slice_window],
-                [SPECTRAL_SLICE_WINDOW_WIDTH],
-                Qt.Orientation.Horizontal,
-            )
+            self.spectral_slice_window.place_beside(self)
 
         self.spectral_slice_window.view_model.attach(doc.view_model)
         self.spectral_slice_window.show()

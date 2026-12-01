@@ -522,7 +522,10 @@ class DocumentView(QWidget):
         mouse_point = plot.getViewBox().mapSceneToView(pos)
         x = mouse_point.x()
 
-        self.view_model.set_cursor_time(x)
+        frequency = None
+        if isinstance(plot_under, SpectrogramPlot):
+            frequency = plot_under.to_hz(mouse_point.y())
+        self.view_model.set_cursor(x, frequency)
 
         if self.mouse_pressed:
             if not self.is_dragging:
@@ -531,11 +534,10 @@ class DocumentView(QWidget):
                 self.view_model.continue_selection(x)
             self.is_dragging = True
         elif plot_under is not None:
-            y = mouse_point.y()
-            if isinstance(plot, SpectrogramPlot):
+            if frequency is not None:
                 status_msg = self.tr(
                     "Cursor time: {:.3f}s, frequency: {:.0f} Hz"
-                ).format(x, y)
+                ).format(x, frequency)
             else:
                 status_msg = self.tr("Cursor time: {:.3f}s").format(x)
             self.message_label.setText(status_msg)

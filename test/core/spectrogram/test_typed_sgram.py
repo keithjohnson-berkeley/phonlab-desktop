@@ -174,3 +174,43 @@ def test_every_cepstral_piece_uses_the_lift(speech: np.ndarray):
     for start in (0, CEPSTRAL_SEGMENT_SEC * 250, 2 * CEPSTRAL_SEGMENT_SEC * 250):
         columns = slice(start, start + 200)  # 250 frames a second at a 4 ms step
         assert not np.allclose(smooth[2][:, columns], detailed[2][:, columns])
+
+
+def lpc_spectrum(speech: np.ndarray, **kwargs: int) -> np.ndarray:
+    _, _, sxx = compute_typed_sgram(
+        speech[:FS], FS, SpectrogramType.LPC, 0.03, 0.01, ORDER, **kwargs
+    )
+    return sxx[:, 10]
+
+
+def peaks(spectrum: np.ndarray) -> int:
+    return int(
+        np.sum((spectrum[1:-1] > spectrum[:-2]) & (spectrum[1:-1] > spectrum[2:]))
+    )
+
+
+def test_the_lpc_order_changes_the_lpc_spectrum(speech: np.ndarray):
+    low = lpc_spectrum(speech, lpc_order=6)
+    high = lpc_spectrum(speech, lpc_order=24)
+
+    assert not np.allclose(low, high)
+    # more coefficients, more resonances
+    assert peaks(high) > peaks(low)
+
+
+def test_the_lpc_order_is_automatic_by_default(speech: np.ndarray):
+    np.testing.assert_array_equal(
+        lpc_spectrum(speech), lpc_spectrum(speech, lpc_order=-1)
+    )
+
+
+def test_the_lpc_order_does_not_change_the_number_of_rows(speech: np.ndarray):
+    assert len(lpc_spectrum(speech, lpc_order=10)) == 2 ** (ORDER - 1) + 1
+
+
+def test_the_lpc_order_is_ignored_by_the_other_types(speech: np.ndarray):
+    args = (speech[:FS], FS, SpectrogramType.FFT, 0.008, 0.004, ORDER)
+
+    np.testing.assert_array_equal(
+        compute_typed_sgram(*args)[2], compute_typed_sgram(*args, lpc_order=20)[2]
+    )
